@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Surge Pricing Simulator (India)</title>
+  <meta name="description" content="Interactive demand-and-supply simulator exploring surge pricing and fare caps across Indian ride apps, airlines, and intercity buses." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5d8a'/%3E%3Cpath d='M7 22l6-7 4 3 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.9/dist/chart.umd.min.js" defer></script>
+  <script src="bg-dots.js" defer></script>
+  <script src="model.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to simulator</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18L10 12L14 15L20 7" />
+            <path d="M16 7H20V11" />
+            <path d="M4 6H20" stroke-dasharray="2.5 3" stroke-width="1.8" opacity="0.65" />
+          </svg>
+        </span>
+        <span>Surge Pricing Simulator <span class="brand-sub">· India</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+        Menu
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="index.html" aria-current="page">Simulator</a>
+        <a href="kashmir.html">Kashmir 2025</a>
+        <a href="indigo.html">IndiGo Dec 2025</a>
+        <a href="assumptions.html">Assumptions &amp; limits</a>
+        <a href="sources.html">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="page-hero">
+      <span class="eyebrow">Interactive economics · India</span>
+      <h1>Who gets a seat when fares surge — and when they’re capped?</h1>
+      <p class="lead">
+        Adjust demand shocks, elasticity, extra capacity, and fare ceilings across Indian ride apps, flights, and festival buses. Compare market-clearing prices against price caps side by side — down to individual travellers.
+      </p>
+    </section>
+
+    <!-- Mode Tabs -->
+    <div class="tab-bar" role="tablist" aria-label="Transport sector presets">
+      <button class="tab-btn" role="tab" type="button" id="tab-cab" data-preset="cab" aria-selected="true" aria-controls="simulator-panel">
+        <span class="tab-title">Ride apps</span>
+        <span class="tab-meta">Rapido, Ola, Uber</span>
+      </button>
+      <button class="tab-btn" role="tab" type="button" id="tab-flight" data-preset="flight" aria-selected="false" aria-controls="simulator-panel">
+        <span class="tab-title">Airlines</span>
+        <span class="tab-meta">Panic exit flight</span>
+      </button>
+      <button class="tab-btn" role="tab" type="button" id="tab-bus" data-preset="bus" aria-selected="false" aria-controls="simulator-panel">
+        <span class="tab-title">Buses</span>
+        <span class="tab-meta">Festival bus</span>
+      </button>
+    </div>
+
+    <div id="simulator-panel" role="tabpanel" aria-labelledby="tab-cab">
+      <div class="preset-banner">
+        <div>
+          <span class="preset-badge">Illustrative, not estimated from data</span>
+          <span id="preset-note-text">Loading preset…</span>
+        </div>
+        <button class="btn btn-sm" type="button" id="reset-preset-btn">Reset preset</button>
+      </div>
+
+      <div class="sim-layout">
+        <!-- Controls Sidebar -->
+        <aside class="controls-card" aria-label="Simulator controls">
+          <div>
+            <h2>Parameters</h2>
+            <p class="card-subtitle">Baseline normal demand &amp; supply = 100 units at normal fare p₀.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="slider-p0">Normal fare (p₀)</label>
+              <output class="control-value" id="val-p0" for="slider-p0">₹250</output>
+            </div>
+            <input type="range" id="slider-p0" min="50" max="1500" step="10" value="250" />
+            <p class="control-hint" id="hint-p0">Typical short-to-mid city ride base fare (illustrative)</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="slider-k">Demand shock (k)</label>
+              <output class="control-value" id="val-k" for="slider-k">1.8×</output>
+            </div>
+            <input type="range" id="slider-k" min="0.2" max="4.5" step="0.1" value="1.8" />
+            <p class="control-hint">Normal demand = 100; shock shifts it to 100 × k at fare p₀.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="slider-x">Extra capacity added (x)</label>
+              <output class="control-value" id="val-x" for="slider-x">+0%</output>
+            </div>
+            <input type="range" id="slider-x" min="-0.3" max="0.6" step="0.05" value="0" />
+            <p class="control-hint">Extra flights, buses, or drivers shifted onto the route (negative = cancellations).</p>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="slider-e">Demand elasticity (e)</label>
+              <output class="control-value" id="val-e" for="slider-e">0.60</output>
+            </div>
+            <input type="range" id="slider-e" min="0.1" max="2.0" step="0.05" value="0.6" />
+            <p class="control-hint">How strongly riders drop out when fares rise (lower = more urgent/trapped).</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="slider-h">Supply elasticity (h)</label>
+              <output class="control-value" id="val-h" for="slider-h">1.00</output>
+            </div>
+            <input type="range" id="slider-h" min="0.0" max="2.0" step="0.05" value="1.0" />
+            <p class="control-hint">How fast higher fares attract extra drivers or seats (0 = fixed aircraft today).</p>
+          </div>
+
+          <hr class="divider" />
+
+          <div class="switch-row">
+            <label class="switch-label" for="toggle-cap">Fare cap enabled</label>
+            <label class="switch" for="toggle-cap">
+              <input type="checkbox" id="toggle-cap" checked aria-label="Enable or disable fare cap" />
+              <span class="switch-track" aria-hidden="true"></span>
+            </label>
+          </div>
+
+          <div class="control-group" id="cap-group">
+            <div class="control-label-row">
+              <label class="control-label" for="slider-cap">Price cap (× normal fare)</label>
+              <output class="control-value" id="val-cap" for="slider-cap">2.00×</output>
+            </div>
+            <input type="range" id="slider-cap" min="1.0" max="5.0" step="0.05" value="2.0" />
+            <p class="control-hint" id="hint-cap">Equal to ₹500 maximum fare.</p>
+          </div>
+
+          <div class="control-group">
+            <div class="control-label-row">
+              <span class="control-label">Active floor</span>
+              <span class="control-value" id="val-floor">0.50×</span>
+            </div>
+            <p class="control-hint" id="hint-floor">MVAG 2025 allows fares down to 0.5× base fare (₹125). Floor prevents discounting below this.</p>
+          </div>
+
+          <div class="quick-actions" aria-label="Try quick experiments">
+            <button class="btn btn-sm" type="button" id="try-extra-supply">Try +10% capacity</button>
+            <button class="btn btn-sm" type="button" id="try-spike">Try big demand spike</button>
+          </div>
+        </aside>
+
+        <!-- Results Stack -->
+        <div class="results-stack">
+          <!-- Side-by-side results -->
+          <section class="compare-grid" aria-label="Side-by-side comparison">
+            <!-- Without Cap -->
+            <article class="scenario-card" id="card-nocap">
+              <div class="scenario-head">
+                <h2 class="scenario-title">Without cap</h2>
+                <span class="status-pill" id="pill-nocap">Market clearing</span>
+              </div>
+              <div class="fare-hero">
+                <span class="fare-amount" id="nc-fare">₹361</span>
+                <span class="fare-mult" id="nc-mult">1.44×</span>
+              </div>
+              <p class="fare-sub" id="nc-sub">m* = 1.44× (fare rises until demand = supply)</p>
+
+              <div class="outcome-row">
+                <div class="outcome-box served">
+                  <span class="outcome-label"><span class="sym sym-served" aria-hidden="true"></span>Served</span>
+                  <span class="outcome-num" id="nc-served">144</span>
+                </div>
+                <div class="outcome-box waiting">
+                  <span class="outcome-label"><span class="sym sym-waiting" aria-hidden="true"></span>Waiting</span>
+                  <span class="outcome-num" id="nc-waiting">0</span>
+                </div>
+                <div class="outcome-box priced">
+                  <span class="outcome-label"><span class="sym sym-priced" aria-hidden="true"></span>Priced out</span>
+                  <span class="outcome-num" id="nc-priced">36</span>
+                </div>
+              </div>
+
+              <dl class="money-list">
+                <dt>Total paid by riders</dt>
+                <dd id="nc-total">₹52,135</dd>
+                <dt>Extra paid above normal fare</dt>
+                <dd id="nc-extra">₹16,035</dd>
+                <dt>Operator revenue (gross)</dt>
+                <dd id="nc-rev">₹52,135</dd>
+              </dl>
+              <p class="control-hint" id="nc-extra-note" hidden></p>
+            </article>
+
+            <!-- With Cap -->
+            <article class="scenario-card is-capped" id="card-cap">
+              <div class="scenario-head">
+                <h2 class="scenario-title">With cap</h2>
+                <span class="status-pill" id="pill-cap">Not binding</span>
+              </div>
+              <div class="fare-hero">
+                <span class="fare-amount" id="wc-fare">₹361</span>
+                <span class="fare-mult" id="wc-mult">1.44×</span>
+              </div>
+              <p class="fare-sub" id="wc-sub">Cap set at 2.00× (₹500)</p>
+
+              <div class="outcome-row">
+                <div class="outcome-box served">
+                  <span class="outcome-label"><span class="sym sym-served" aria-hidden="true"></span>Served</span>
+                  <span class="outcome-num" id="wc-served">144</span>
+                </div>
+                <div class="outcome-box waiting">
+                  <span class="outcome-label"><span class="sym sym-waiting" aria-hidden="true"></span>Waiting</span>
+                  <span class="outcome-num" id="wc-waiting">0</span>
+                </div>
+                <div class="outcome-box priced">
+                  <span class="outcome-label"><span class="sym sym-priced" aria-hidden="true"></span>Priced out</span>
+                  <span class="outcome-num" id="wc-priced">36</span>
+                </div>
+              </div>
+
+              <dl class="money-list">
+                <dt>Total paid by riders</dt>
+                <dd id="wc-total">₹52,135</dd>
+                <dt>Extra paid above normal fare</dt>
+                <dd id="wc-extra">₹16,035</dd>
+                <dt>Operator revenue (gross)</dt>
+                <dd id="wc-rev">₹52,135</dd>
+              </dl>
+              <p class="control-hint" id="wc-extra-note" hidden></p>
+            </article>
+          </section>
+
+          <!-- Dynamic plain-language sentence -->
+          <div class="summary-callout" role="status" aria-live="polite" id="summary-sentence">
+            Adjust any slider to see how fares, queues, and operator revenue respond.
+          </div>
+
+          <!-- Demand & Supply Chart -->
+          <section class="chart-section" aria-labelledby="chart-heading">
+            <div class="card-header">
+              <div>
+                <h2 id="chart-heading">Demand and supply curves</h2>
+                <p class="card-subtitle">Quantity on the horizontal axis; price multiplier (and ₹ fare) on the vertical axis.</p>
+              </div>
+            </div>
+            <div class="chart-wrap">
+              <canvas id="ds-chart" role="img" aria-label="Demand and supply curve chart showing clearing point and fare cap line"></canvas>
+              <div class="chart-fallback" id="chart-fallback" hidden>
+                Chart.js could not load (you appear to be offline or the CDN was blocked). All exact numeric outputs remain live above and in the crowd view below.
+              </div>
+            </div>
+            <div class="legend-inline" aria-label="Chart legend">
+              <span class="legend-item"><span class="swatch-line" style="background:#b8322a"></span>Demand D(m)</span>
+              <span class="legend-item"><span class="swatch-line" style="background:#15803d"></span>Supply S(m)</span>
+              <span class="legend-item"><span class="swatch-line dashed"></span>Cap line</span>
+              <span class="legend-item"><span class="sym" style="background:#182235;border-radius:50%"></span>Clearing point (m*)</span>
+              <span class="legend-item"><span class="sym" style="background:#d97706;transform:rotate(45deg) scale(0.84)"></span>Shortage gap (waiting)</span>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- Crowd View -->
+      <section class="card section" style="margin-top:1.5rem" aria-labelledby="crowd-heading">
+        <div class="crowd-controls">
+          <div>
+            <h2 id="crowd-heading">Crowd view: who actually gets a seat?</h2>
+            <p class="card-subtitle">
+              One symbol per traveller in the baseline demand pool (<span id="crowd-total-label" class="tabular">180</span> travellers), with mixed income and urgency.
+            </p>
+          </div>
+          <div class="quick-actions">
+            <button class="btn btn-sm" type="button" id="shuffle-seed-btn">Shuffle queue order</button>
+          </div>
+        </div>
+
+        <div class="legend-inline" style="margin-top:0;margin-bottom:0.9rem" aria-label="Crowd symbol legend">
+          <span class="legend-item"><span class="sym sym-served" aria-hidden="true"></span><strong>Served</strong> (circle)</span>
+          <span class="legend-item"><span class="sym sym-waiting" aria-hidden="true"></span><strong>Waiting</strong> — willing to pay, left without seat (diamond)</span>
+          <span class="legend-item"><span class="sym sym-priced" aria-hidden="true"></span><strong>Priced out</strong> — fare above willingness to pay (crossed square)</span>
+          <span class="legend-item"><span style="display:inline-block;width:13px;height:13px;border:2px solid #182235;border-radius:50%;vertical-align:middle"></span>Dark ring = high urgency</span>
+        </div>
+
+        <div class="crowd-grid-wrap">
+          <div class="crowd-panel">
+            <div class="crowd-panel-head">
+              <h3 class="crowd-panel-title">Without cap</h3>
+              <span class="status-pill">Highest willingness to pay</span>
+            </div>
+            <p class="crowd-rule">Travellers ordered from highest to lowest willingness to pay (top-left → bottom-right).</p>
+            <svg id="crowd-nocap" class="crowd-svg" role="img" aria-label="Crowd dot grid without price cap"></svg>
+            <div class="crowd-stats" id="crowd-stats-nocap"></div>
+          </div>
+
+          <div class="crowd-panel">
+            <div class="crowd-panel-head">
+              <h3 class="crowd-panel-title">With cap</h3>
+              <span class="status-pill binding" id="crowd-cap-rule-pill">First come, first served</span>
+            </div>
+            <p class="crowd-rule" id="crowd-cap-rule-text">Among those willing to pay the capped fare, seats go in seeded random arrival order.</p>
+            <svg id="crowd-cap" class="crowd-svg" role="img" aria-label="Crowd dot grid with price cap"></svg>
+            <div class="crowd-stats" id="crowd-stats-cap"></div>
+          </div>
+        </div>
+
+        <div class="dot-inspector" id="dot-inspector" aria-live="polite">
+          Tap or hover (or focus via keyboard) any traveller symbol to see their willingness to pay, income tier, urgency, and outcome in both worlds.
+        </div>
+        <p class="control-hint" style="margin-top:0.65rem">
+          Note: Willingness to pay reflects <em>both</em> urgency and ability to pay. Under surge pricing, lower-income urgent travellers can be priced out. Under a binding cap, lower-income riders can afford to join the queue — yet some urgent travellers still miss out by arriving late. Queue seed: <code id="seed-display">20250422</code>.
+        </p>
+      </section>
+
+      <!-- Balanced context strip -->
+      <section class="grid-3 section" aria-label="Key trade-offs">
+        <div class="card">
+          <h3>Real harm of crisis pricing</h3>
+          <p class="card-subtitle" style="font-size:0.9rem;line-height:1.5;color:var(--text-secondary)">
+            During emergencies or stranded-passenger rushes, steep fares price out lower-income families, push others into debt, and erode public trust — even when airlines operate within normal pricing rules.
+          </p>
+        </div>
+        <div class="card">
+          <h3>Why surge prices exist</h3>
+          <p class="card-subtitle" style="font-size:0.9rem;line-height:1.5;color:var(--text-secondary)">
+            Higher fares ration scarce seats without first-come-first-served sell-outs and can draw extra drivers, buses, or repositioned supply when supply elasticity (<em>h</em>) is above zero.
+          </p>
+        </div>
+        <div class="card">
+          <h3>What caps can — and cannot — do</h3>
+          <p class="card-subtitle" style="font-size:0.9rem;line-height:1.5;color:var(--text-secondary)">
+            Caps lower the bill for those who get a seat, but never create seats on their own. When capacity is tight, they create queues; over long periods, they can discourage added supply. <a href="assumptions.html#remedies">Compare other remedies →</a>
+          </p>
+        </div>
+      </section>
+
+      <!-- Downloads / Companions -->
+      <section class="callout callout-info section" style="display:flex;flex-wrap:wrap;gap:0.75rem 1.25rem;align-items:center;justify-content:space-between">
+        <div>
+          <strong>Learn the theory &amp; real cases:</strong>
+          Read the beginner PDF guide, inspect the Kashmir &amp; IndiGo timelines, or view the 8-slide summary deck.
+        </div>
+        <div class="quick-actions">
+          <a class="btn btn-sm btn-primary" href="docs/surge-pricing-explained.pdf">PDF guide</a>
+          <a class="btn btn-sm" href="content/slides/surge-pricing-slides.pdf">Slide deck (PDF)</a>
+          <a class="btn btn-sm" href="kashmir.html">Kashmir 2025 →</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-minimal">
+      <img class="agy-logo" src="assets/antigravity-logo.svg" alt="" width="22" height="22" />
+      <span>Developed using <strong>Google Antigravity</strong></span>
+    </div>
+  </footer>
+</body>
+</html>

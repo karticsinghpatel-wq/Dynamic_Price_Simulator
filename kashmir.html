@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kashmir 2025 Case Study — Surge Pricing Simulator (India)</title>
+  <meta name="description" content="A factual, respectful timeline of airfares and aviation advisories following the 22 April 2025 Pahalgam attack, with source caveats." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b5d8a'/%3E%3Cpath d='M7 22l6-7 4 3 8-9' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="bg-dots.js" defer></script>
+  <script src="app.js" defer></script>
+  <script src="cases.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to case study</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 18L10 12L14 15L20 7" />
+            <path d="M16 7H20V11" />
+            <path d="M4 6H20" stroke-dasharray="2.5 3" stroke-width="1.8" opacity="0.65" />
+          </svg>
+        </span>
+        <span>Surge Pricing Simulator <span class="brand-sub">· India</span></span>
+      </a>
+
+      <button class="nav-toggle" type="button" id="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary navigation">
+        <a href="index.html">Simulator</a>
+        <a href="kashmir.html" aria-current="page">Kashmir 2025</a>
+        <a href="indigo.html">IndiGo Dec 2025</a>
+        <a href="assumptions.html">Assumptions &amp; limits</a>
+        <a href="sources.html">Sources</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <section class="page-hero">
+      <span class="eyebrow">Case study 1 · April 2025</span>
+      <h1>Pahalgam, Kashmir: when demand surges and the road closes</h1>
+      <p class="lead">
+        After the 22 April 2025 terror attack in Pahalgam, tourists rushed to leave Srinagar while landslide and cloudburst damage disrupted the Jammu–Srinagar highway (NH44). Here is what published reports show — and where accounts differ.
+      </p>
+    </section>
+
+    <section class="grid-3 section" aria-label="Key reported figures">
+      <div class="kpi-card">
+        <div class="kpi-label">Normal Srinagar–Delhi fare</div>
+        <div class="kpi-value">₹5,000–10,000</div>
+        <p class="kpi-note">Reported typical range on a 90-minute flight (<a href="sources.html#src-tribune">The Tribune</a>).</p>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Reported crisis fares</div>
+        <div class="kpi-value">₹20,000–30,000+</div>
+        <p class="kpi-note">One report cited up to ₹65,000 on booking screens; airlines noted multi-stop or cabin differences (<a href="sources.html#src-outlook">Outlook</a>).</p>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Flights operated</div>
+        <div class="kpi-value">51 → 56</div>
+        <p class="kpi-note">22 April to 23 April, per Rajya Sabha reply cited by <a href="sources.html#src-kashmirlife">Kashmir Life</a>.</p>
+      </div>
+    </section>
+
+    <div class="callout callout-warn section">
+      <strong>Important framing note:</strong> We did <em>not</em> locate a formal statutory fare-cap order for April 2025, so this page does not label the response a statutory cap. Reports describe the intervention differently: <em>The Tribune</em> and <em>Outlook</em> describe DGCA and ministry advisories asking airlines to regularise fares, while <em>Kashmir Life</em> (citing a July 2025 Rajya Sabha reply) writes that DGCA instructed airlines to keep Srinagar–Delhi under ₹10,000 and Srinagar–Mumbai under ₹13,000. Under Rule 135 of the Aircraft Rules, 1937, Indian airlines normally retain autonomy over fare-setting, and no punitive action was publicly announced.
+    </div>
+
+    <section class="card section" aria-labelledby="tl-heading">
+      <div class="card-header">
+        <div>
+          <h2 id="tl-heading">Interactive timeline (22–24 April 2025)</h2>
+          <p class="card-subtitle">Press Replay to step through how demand, supply, and advisories moved together — or click any card.</p>
+        </div>
+      </div>
+
+      <div class="timeline-controls">
+        <button class="btn btn-primary btn-sm" type="button" id="tl-replay">Replay timeline</button>
+        <button class="btn btn-sm" type="button" id="tl-play">Play</button>
+        <button class="btn btn-sm" type="button" id="tl-step">Next step</button>
+        <button class="btn btn-sm" type="button" id="tl-all">Show all</button>
+        <span class="timeline-progress" id="tl-progress">Step 5 of 5</span>
+      </div>
+      <span class="sr-only" id="tl-live" aria-live="polite"></span>
+
+      <ol class="timeline" data-timeline id="kashmir-timeline">
+        <li class="tl-item">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-box">
+            <div class="tl-date">22 April 2025 (Tuesday)</div>
+            <h3 class="tl-title">Attack in Pahalgam; sudden rush to depart</h3>
+            <p class="tl-body">
+              A terror attack in Pahalgam killed at least 26 people and injured others. Visitors began trying to leave the valley urgently, creating a sharp spike in outbound demand from Srinagar. Meanwhile, heavy rain and landslide/cloudburst damage had left the Jammu–Srinagar highway (NH44) unstable, restricting road alternatives.
+            </p>
+            <div class="tl-tag-row">
+              <span class="tag">51 flights operated (22 Apr)</span>
+              <span class="tag">NH44 disrupted</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="tl-item">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-box">
+            <div class="tl-date">Evening of 22 April → Morning of 23 April</div>
+            <h3 class="tl-title">One-way airfares spike sharply</h3>
+            <p class="tl-body">
+              <em>The Tribune</em> reported Srinagar–Delhi fares reaching up to ₹30,000 since Tuesday night (against a typical ₹5,000–10,000). A later Rajya Sabha reply cited by <em>Kashmir Life</em> reported fares over ₹20,000 (printing the date as “April 21”, which we flag as a likely date discrepancy). <em>Outlook</em> cited bookings showing up to ₹65,000 for Thursday’s flight; social media screenshots shared even higher multiples.
+            </p>
+            <div class="tl-tag-row">
+              <span class="tag fare">₹20,000–30,000+ reported</span>
+              <span class="tag">Screenshots higher (incl. multi-stop/business)</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="tl-item">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-box">
+            <div class="tl-date">23 April 2025 (Wednesday)</div>
+            <h3 class="tl-title">Ministry and DGCA advisories issued</h3>
+            <p class="tl-body">
+              Civil Aviation Minister Ram Mohan Naidu convened an urgent meeting with airlines. The Ministry and DGCA issued advisories against surge pricing and asked carriers to maintain regular fare levels, display fares transparently, increase flights, and waive cancellation and rescheduling fees. J&amp;K Chief Minister Omar Abdullah directed officials to facilitate outbound traffic on NH44 despite unstable stretches.
+            </p>
+            <div class="tl-tag-row">
+              <span class="tag">Advisory (not verified statutory order)</span>
+              <span class="tag supply">Fee waivers urged</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="tl-item">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-box">
+            <div class="tl-date">23 April 2025 (Afternoon &amp; Evening)</div>
+            <h3 class="tl-title">Airlines add flights, waive fees, and cap select fares</h3>
+            <p class="tl-body">
+              IndiGo and Air India each operated two special flights (Delhi and Mumbai) on 23 April and offered fee waivers. Air India stated it had capped direct Srinagar–Delhi and Srinagar–Mumbai fares, noting high screenshots could include multi-stop routes or higher cabins. Akasa Air waived change/cancellation fees for 23–30 April; SpiceJet also announced support. Total flights rose from 51 (22 April) to 56 (23 April), and <em>Outlook</em> reported prices easing to around ₹14,000 that evening.
+            </p>
+            <div class="tl-tag-row">
+              <span class="tag supply">Flights: 51 → 56 (+9.8%)</span>
+              <span class="tag">Self-reported airline caps &amp; waivers</span>
+              <span class="tag">~₹14,000 reported (Outlook, 23 Apr)</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="tl-item">
+          <span class="tl-dot" aria-hidden="true"></span>
+          <div class="tl-box">
+            <div class="tl-date">24 April 2025 (and July 2025 parliamentary note)</div>
+            <h3 class="tl-title">Srinagar–Delhi fares fall below ₹10,000</h3>
+            <p class="tl-body">
+              In its written reply to the Rajya Sabha reported on 21 July 2025 (<em>Kashmir Life</em>), the Ministry stated that one-way Srinagar–Delhi fares fell below ₹10,000 by 24 April. Because extra flights, fee waivers (reducing double-booking and helping travellers shift dates), highway clearance efforts, DGCA advisories, and public scrutiny happened at the same time, the fare drop cannot be credited to any single measure alone.
+            </p>
+            <div class="tl-tag-row">
+              <span class="tag supply">Below ₹10,000 by 24 Apr</span>
+              <span class="tag">Multiple simultaneous measures</span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <section class="grid-2 section" aria-label="Connecting the case to the model">
+      <div class="card">
+        <h2>Why this matches a “panic exit” shock</h2>
+        <p style="font-size:0.93rem;color:var(--text-secondary);margin-top:0">
+          In the model, an emergency exit combines three forces at once:
+        </p>
+        <ul style="font-size:0.92rem;color:var(--text-secondary);padding-left:1.2rem;margin-bottom:0">
+          <li><strong>Higher demand shock (k):</strong> travellers who planned to stay suddenly want to leave the same day.</li>
+          <li><strong>Lower demand elasticity (e):</strong> with NH44 disrupted, fewer substitutes exist, so riders resist price hikes less.</li>
+          <li><strong>Near-zero instant supply elasticity (h ≈ 0):</strong> airlines cannot conjure extra aircraft in an hour; expanding flights from 51 to 56 takes coordination (that is a shift in <em>x</em> of about +10%, not automatic movement along a steep supply curve).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h2>Try it in the simulator</h2>
+        <p style="font-size:0.93rem;color:var(--text-secondary);margin-top:0">
+          Load the illustrative “Panic exit flight” preset (<em>k</em> = 2.0, <em>e</em> = 0.5, <em>h</em> = 0, normal fare ₹7,500). Notice that:
+        </p>
+        <ul style="font-size:0.92rem;color:var(--text-secondary);padding-left:1.2rem">
+          <li>With no cap and no extra flights, <strong>m* = 4.00×</strong> (₹30,000 — illustrative).</li>
+          <li>Adding <strong>+10% capacity</strong> (x = 0.10, echoing 51 → 56 flights) pulls m* down to <strong>3.31×</strong> (₹24,793) on its own.</li>
+          <li>With a hypothetical <strong>1.5× cap</strong> (₹11,250) and +10% capacity, 110 seats are served and ~53 travellers remain waiting.</li>
+        </ul>
+        <div class="quick-actions">
+          <a class="btn btn-primary btn-sm" href="index.html?preset=flight">Open Panic exit preset</a>
+          <a class="btn btn-sm" href="index.html?preset=flight&x=0.1">Open with +10% capacity</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="callout callout-info section">
+      <strong>What we still do not know from open press reports:</strong> Average fares actually paid (versus screenshot extremes of last-minute or multi-stop seats), total number of passengers unable to leave on 22–23 April, and exactly how much of the drop came from added flights versus advisories versus waning panic demand.
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-minimal">
+      <img class="agy-logo" src="assets/antigravity-logo.svg" alt="" width="22" height="22" />
+      <span>Developed using <strong>Google Antigravity</strong></span>
+    </div>
+  </footer>
+</body>
+</html>
